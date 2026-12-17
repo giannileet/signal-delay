@@ -18,7 +18,7 @@ header{position:fixed;left:2.4vh;right:2.4vh;top:0;height:var(--hh);display:flex
 #title{display:flex;align-items:baseline;gap:1.4em}
 #title h1{margin:0;font:400 clamp(22px,3vh,40px)/1 'WonderType','Space Mono',monospace;letter-spacing:.02em}
 #title span{font-size:clamp(14px,2vh,26px);letter-spacing:.1em;text-transform:uppercase}
-#lt{text-align:right;font-size:clamp(10px,1.15vh,14px);letter-spacing:.1em;text-transform:uppercase;color:var(--gray);margin-right:calc(clamp(34px,4vh,44px) + 1.6vh)}
+#lt{text-align:right;font-size:clamp(10px,1.15vh,14px);letter-spacing:.1em;text-transform:uppercase;color:var(--gray);margin-right:calc(clamp(34px,4vh,44px) + 1.6vh + 44px)}
 #lt b{display:block;font-weight:400;color:var(--star);font-size:clamp(16px,2.2vh,28px);letter-spacing:.04em;margin-top:3px}
 #cap{position:fixed;text-align:left;pointer-events:none}
 #cid{color:#FF6A3D;text-transform:uppercase;font-family:'WonderType','Space Mono',monospace;font-size:clamp(26px,4.4vh,56px);line-height:1;letter-spacing:.02em}
@@ -27,10 +27,10 @@ header{position:fixed;left:2.4vh;right:2.4vh;top:0;height:var(--hh);display:flex
 .side{position:fixed;top:calc(50% - 6vh);transform:translateY(-50%);width:clamp(44px,5.5vh,64px);height:clamp(44px,5.5vh,64px);border-radius:50%;
  border:1px solid #3a414d;background:rgba(11,13,18,.5);color:var(--star);font:clamp(16px,2vh,24px) 'Space Mono',monospace;cursor:pointer;transition:opacity .5s,border-color .2s;display:grid;place-items:center;padding:0}
 .side:hover{border-color:var(--star)}
-.side:focus-visible,#bFull:focus-visible{outline:2px solid var(--sig);outline-offset:3px}
+.side:focus-visible,#bFull:focus-visible,#bAuto:focus-visible{outline:2px solid var(--sig);outline-offset:3px}
 #bBack{left:clamp(14px,2.4vw,40px)}#bNext{right:clamp(14px,2.4vw,40px)}
-#bFull{position:fixed;right:2.4vh;top:calc(var(--hh)/2);transform:translateY(-50%);background:none;border:1px solid #3a414d;color:var(--star);font:13px 'Space Mono',monospace;padding:6px 9px;cursor:pointer;transition:opacity .5s}
-body.idle .side,body.idle #bFull{opacity:0;pointer-events:none}
+#bFull,#bAuto{min-width:36px;position:fixed;right:2.4vh;top:calc(var(--hh)/2);transform:translateY(-50%);background:none;border:1px solid #3a414d;color:var(--star);font:13px 'Space Mono',monospace;padding:6px 9px;cursor:pointer;transition:opacity .5s}
+#bAuto{right:calc(2.4vh + 44px)}body.idle .side,body.idle #bFull,body.idle #bAuto{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -39,6 +39,7 @@ body.idle .side,body.idle #bFull{opacity:0;pointer-events:none}
 <div id="cap" aria-live="polite"><div id="cid"></div><div id="csub"></div><div id="cmeta"></div></div>
 <button class="side" id="bBack" aria-label="Previous image" title="Previous image (←)">←</button>
 <button class="side" id="bNext" aria-label="Next image, at the speed of light" title="Next image at the speed of light (→ or space)">→</button>
+<button id="bAuto" aria-label="Autoplay" aria-pressed="false" title="Autoplay (A)">▶</button>
 <button id="bFull" aria-label="Full screen" title="Full screen (F)">⛶</button>
 <script>
 {
@@ -155,20 +156,22 @@ function render(now){
  if(p>=1)drawFull(k);else if(p<=0)drawFull(k-1);else renderSNR(k,p);
  drawDots(k,p,now);drawTimeline(k,p);
  $('ltv').textContent=hms(p*D[k][4]);}
-let dir=0,activeUntil=0;
+let dir=0,activeUntil=0,endAt=0,shownAuto=null;const HOLD=8000;
+const restart=()=>{doneAt={};lastK=-1;endAt=0;target=s=0;};
 function frame(now){
  const dt=Math.min(.1,(now-(last||now))/1000);last=now;if(auto)target=TOTAL;
  const vel=SCALE*dt;
  if(now<activeUntil){s=Math.min(TOTAL,Math.max(0,s+dir*vel));target=s;} // scroll moves only while the input lasts
  const want=target-s;s+=Math.sign(want)*Math.min(Math.abs(want),vel); // never faster than c (scaled)
- if(auto&&s>=TOTAL)auto=false;
+ if(auto&&s>=TOTAL){if(!endAt)endAt=now;else if(now-endAt>HOLD)restart();}else endAt=0; // autoplay holds the last image, then starts over
+ if(shownAuto!==auto){shownAuto=auto;const b=$('bAuto');b.textContent=auto?'❚❚':'▶';b.setAttribute('aria-pressed',auto);b.title=auto?'Pause (A)':'Autoplay (A)';}
  render(now);requestAnimationFrame(frame);}
 
 /* ---------- controls ---------- */
 const ends=D.map((d,k)=>START[k]+d[4]);
 const nextEnd=()=>ends.find(e=>e>s+.01)??TOTAL,prevEnd=()=>{const a=ends.filter(e=>e<s-.01);return a.length?a[a.length-1]:0;};
-const back=()=>{auto=false;target=s=prevEnd();},next=()=>{auto=false;target=nextEnd();};
-$('bBack').onclick=back;$('bNext').onclick=next;
+const back=()=>{auto=false;target=s=prevEnd();},next=()=>{auto=false;if(s>=TOTAL-.01){restart();target=ends[0];}else target=nextEnd();},toggleAuto=()=>{auto=!auto;if(auto&&s>=TOTAL-.01)restart();};
+$('bBack').onclick=back;$('bNext').onclick=next;$('bAuto').onclick=toggleAuto;
 const full=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}catch(_){}};$('bFull').onclick=full;
 const nudge=d=>{auto=false;if(d){dir=Math.sign(d);activeUntil=performance.now()+140;target=s;}};
 cv.addEventListener('wheel',e=>{e.preventDefault();nudge(e.deltaY);},{passive:false});
@@ -178,8 +181,8 @@ cv.addEventListener('pointerup',()=>py=null);cv.addEventListener('pointercancel'
 addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;const k=e.key;wake();
  if(k===' '||k==='ArrowRight'){e.preventDefault();next();}else if(k==='ArrowLeft'){e.preventDefault();back();}
  else if(k==='ArrowDown'){e.preventDefault();nudge(1);}else if(k==='ArrowUp'){e.preventDefault();nudge(-1);}
- else if(k==='a'||k==='A')auto=!auto;else if(k==='s'||k==='S'){auto=false;target=s=Math.max(target,nextEnd());}
- else if(k==='0'||k==='Home'){auto=false;doneAt={};target=s=0;}else if(k==='f'||k==='F')full();});
+ else if(k==='a'||k==='A')toggleAuto();else if(k==='s'||k==='S'){auto=false;target=s=Math.max(target,nextEnd());}
+ else if(k==='0'||k==='Home'){auto=false;restart();}else if(k==='f'||k==='F')full();});
 let idleT;function wake(){document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>document.body.classList.add('idle'),2500);}
 addEventListener('pointermove',wake);addEventListener('pointerdown',wake);
 addEventListener('resize',()=>{clearTimeout(layout.t);layout.t=setTimeout(layout,120);});
