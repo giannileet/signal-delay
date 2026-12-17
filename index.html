@@ -18,7 +18,7 @@ header{position:fixed;left:2.4vh;right:2.4vh;top:0;height:var(--hh);display:flex
 #title{display:flex;align-items:baseline;gap:1.4em}
 #title h1{margin:0;font:400 clamp(22px,3vh,40px)/1 'WonderType','Space Mono',monospace;letter-spacing:.02em}
 #title span{font-size:clamp(14px,2vh,26px);letter-spacing:.1em;text-transform:uppercase}
-#lt{text-align:right;font-size:clamp(10px,1.15vh,14px);letter-spacing:.1em;text-transform:uppercase;color:var(--gray);margin-right:calc(clamp(34px,4vh,44px) + 1.6vh + 44px)}
+#lt{text-align:right;font-size:clamp(10px,1.15vh,14px);letter-spacing:.1em;text-transform:uppercase;color:var(--gray);margin-right:calc(clamp(34px,4vh,44px) + 1.6vh + 44px + 96px)}
 #lt b{display:block;font-weight:400;color:var(--star);font-size:clamp(16px,2.2vh,28px);letter-spacing:.04em;margin-top:3px}
 #cap{position:fixed;text-align:left;pointer-events:none}
 #cid{color:#FF6A3D;text-transform:uppercase;font-family:'WonderType','Space Mono',monospace;font-size:clamp(26px,4.4vh,56px);line-height:1;letter-spacing:.02em}
@@ -27,10 +27,10 @@ header{position:fixed;left:2.4vh;right:2.4vh;top:0;height:var(--hh);display:flex
 .side{position:fixed;top:calc(50% - 6vh);transform:translateY(-50%);width:clamp(44px,5.5vh,64px);height:clamp(44px,5.5vh,64px);border-radius:50%;
  border:1px solid #3a414d;background:rgba(11,13,18,.5);color:var(--star);font:clamp(16px,2vh,24px) 'Space Mono',monospace;cursor:pointer;transition:opacity .5s,border-color .2s;display:grid;place-items:center;padding:0}
 .side:hover{border-color:var(--star)}
-.side:focus-visible,#bFull:focus-visible,#bAuto:focus-visible{outline:2px solid var(--sig);outline-offset:3px}
+.side:focus-visible,#bFull:focus-visible,#bAuto:focus-visible,#bSpeed:focus-visible{outline:2px solid var(--sig);outline-offset:3px}
 #bBack{left:clamp(14px,2.4vw,40px)}#bNext{right:clamp(14px,2.4vw,40px)}
-#bFull,#bAuto{min-width:36px;position:fixed;right:2.4vh;top:calc(var(--hh)/2);transform:translateY(-50%);background:none;border:1px solid #3a414d;color:var(--star);font:13px 'Space Mono',monospace;padding:6px 9px;cursor:pointer;transition:opacity .5s}
-#bAuto{right:calc(2.4vh + 44px)}body.idle .side,body.idle #bFull,body.idle #bAuto{opacity:0;pointer-events:none}
+#bFull,#bAuto,#bSpeed{min-width:36px;position:fixed;right:2.4vh;top:calc(var(--hh)/2);transform:translateY(-50%);background:none;border:1px solid #3a414d;color:var(--star);font:13px 'Space Mono',monospace;padding:6px 9px;cursor:pointer;transition:opacity .5s}
+#bAuto{right:calc(2.4vh + 44px)}#bSpeed{right:calc(2.4vh + 88px);appearance:none;-webkit-appearance:none;padding:6px 22px 6px 9px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0h8L4 5z' fill='%23EDEAE3'/%3E%3C/svg%3E") no-repeat right 8px center}#bSpeed option{background:#0B0D12;color:var(--star)}body.idle .side,body.idle #bFull,body.idle #bAuto,body.idle #bSpeed{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -39,6 +39,7 @@ header{position:fixed;left:2.4vh;right:2.4vh;top:0;height:var(--hh);display:flex
 <div id="cap" aria-live="polite"><div id="cid"></div><div id="csub"></div><div id="cmeta"></div></div>
 <button class="side" id="bBack" aria-label="Previous image" title="Previous image (←)">←</button>
 <button class="side" id="bNext" aria-label="Next image, at the speed of light" title="Next image at the speed of light (→ or space)">→</button>
+<select id="bSpeed" aria-label="Speed" title="Speed: one second on screen equals this many seconds of signal travel"><option value="60">1/60</option><option value="300">1/300</option><option value="1000" selected>1/1000</option></select>
 <button id="bAuto" aria-label="Autoplay" aria-pressed="false" title="Autoplay (A)">▶</button>
 <button id="bFull" aria-label="Full screen" title="Full screen (F)">⛶</button>
 <script>
@@ -59,7 +60,7 @@ const D=[
 ['C2654655','Voyager 2','Jan 14, 1986','Uranus',9900,'2 h 45 min'],
 ['PIA01492','Voyager 2','Aug 20, 1989','Neptune',14700,'4 h 5 min'],
 ['PIA23645','Voyager 1','Feb 14, 1990','Earth',20220,'5 h 37 min']];
-const SCALE=1000,DAY=86400; // 1:1000; the timeline runs to one light-day, where Voyager 1 is now
+let SCALE=1000;const DAY=86400; // 1:1000; the timeline runs to one light-day, where Voyager 1 is now
 const START=[];let acc=0;D.forEach(d=>{START.push(acc);acc+=d[4];});const TOTAL=acc;
 const GRID=[[0.00273,0.00775],[0.09545,0.00272],[0.18564,0.00272],[0.27582,0.00272],[0.36601,0.00272],[0.45618,0.00272],[0.54636,0.00272],[0.63655,0.00272],[0.72673,0.00272],[0.81691,0.00272],[0.90709,0.00272],[0.99727,0.00272],[0.04175,0.04186],[0.13281,0.04186],[0.22387,0.04186],[0.31493,0.04186],[0.40599,0.04186],[0.49705,0.04186],[0.58810,0.04186],[0.67916,0.04186],[0.77022,0.04186],[0.86128,0.04186],[0.95234,0.04186],[0.00273,0.09749],[0.99263,0.09846],[0.04175,0.13321],[0.13281,0.13321],[0.22387,0.13321],[0.31493,0.13321],[0.40599,0.13321],[0.49705,0.13321],[0.58810,0.13321],[0.67916,0.13321],[0.77022,0.13321],[0.86128,0.13321],[0.95234,0.13321],[0.00273,0.18724],[0.99263,0.18820],[0.04175,0.22456],[0.13281,0.22456],[0.22387,0.22456],[0.31493,0.22456],[0.40599,0.22456],[0.49705,0.22456],[0.58810,0.22456],[0.67916,0.22456],[0.77022,0.22456],[0.86128,0.22456],[0.95234,0.22456],[0.00273,0.27697],[0.99263,0.27795],[0.04175,0.31592],[0.13281,0.31592],[0.22387,0.31592],[0.31493,0.31592],[0.40599,0.31592],[0.49705,0.31592],[0.58810,0.31592],[0.67916,0.31592],[0.77022,0.31592],[0.86128,0.31592],[0.95234,0.31592],[0.00273,0.36672],[0.99263,0.36769],[0.04175,0.40727],[0.13281,0.40727],[0.22387,0.40727],[0.31493,0.40727],[0.40599,0.40727],[0.49705,0.40727],[0.58810,0.40727],[0.67916,0.40727],[0.77022,0.40727],[0.86128,0.40727],[0.95234,0.40727],[0.00273,0.45647],[0.99263,0.45743],[0.04175,0.49863],[0.13281,0.49863],[0.22387,0.49863],[0.31493,0.49863],[0.40599,0.49863],[0.49705,0.49863],[0.58810,0.49863],[0.67916,0.49863],[0.77022,0.49863],[0.86128,0.49863],[0.95234,0.49863],[0.00273,0.54621],[0.99263,0.54718],[0.04175,0.58998],[0.13281,0.58998],[0.22387,0.58998],[0.31493,0.58998],[0.40599,0.58998],[0.49705,0.58998],[0.58810,0.58998],[0.67916,0.58998],[0.77022,0.58998],[0.86128,0.58998],[0.95234,0.58998],[0.00273,0.63596],[0.99263,0.63692],[0.04175,0.68133],[0.13281,0.68133],[0.22387,0.68133],[0.31493,0.68133],[0.40599,0.68133],[0.49705,0.68133],[0.58810,0.68133],[0.67916,0.68133],[0.77022,0.68133],[0.86128,0.68133],[0.95234,0.68133],[0.00273,0.72571],[0.99263,0.72667],[0.04175,0.77269],[0.13281,0.77269],[0.22387,0.77269],[0.31493,0.77269],[0.40599,0.77269],[0.49705,0.77269],[0.58810,0.77269],[0.67916,0.77269],[0.77022,0.77269],[0.86128,0.77269],[0.95234,0.77269],[0.00273,0.81544],[0.99263,0.81642],[0.04175,0.86405],[0.13281,0.86405],[0.22387,0.86405],[0.31493,0.86405],[0.40599,0.86405],[0.49705,0.86405],[0.58810,0.86405],[0.67916,0.86405],[0.77022,0.86405],[0.86128,0.86405],[0.95234,0.86405],[0.00273,0.90519],[0.99263,0.90615],[0.04175,0.95539],[0.13281,0.95539],[0.22387,0.95539],[0.31493,0.95539],[0.40599,0.95539],[0.49705,0.95539],[0.58810,0.95539],[0.67916,0.95539],[0.77022,0.95539],[0.86128,0.95539],[0.95234,0.95539],[0.00527,0.99728],[0.09545,0.99728],[0.18564,0.99728],[0.27582,0.99728],[0.36601,0.99728],[0.45618,0.99728],[0.54636,0.99728],[0.63655,0.99728],[0.72673,0.99728],[0.81691,0.99728],[0.90709,0.99728],[0.99263,0.99590]];
 const DOT_R=2.33/846.38; // actual dot size from accurate_dot_grid.svg
@@ -156,13 +157,14 @@ function render(now){
  if(p>=1)drawFull(k);else if(p<=0)drawFull(k-1);else renderSNR(k,p);
  drawDots(k,p,now);drawTimeline(k,p);
  $('ltv').textContent=hms(p*D[k][4]);}
-let dir=0,activeUntil=0,endAt=0,shownAuto=null;const HOLD=8000;
+let dir=0,activeUntil=0,endAt=0,shownAuto=null,lastInput=performance.now(),scrub=false;const HOLD=8000,IDLE=30000; // autoplay resumes after 30 s with no interaction
 const restart=()=>{doneAt={};lastK=-1;endAt=0;target=s=0;};
 function frame(now){
  const dt=Math.min(.1,(now-(last||now))/1000);last=now;if(auto)target=TOTAL;
  const vel=SCALE*dt;
  if(now<activeUntil){s=Math.min(TOTAL,Math.max(0,s+dir*vel));target=s;} // scroll moves only while the input lasts
  const want=target-s;s+=Math.sign(want)*Math.min(Math.abs(want),vel); // never faster than c (scaled)
+ if(!auto&&!scrub&&now-lastInput>IDLE){auto=true;if(s>=TOTAL-.01)restart();}
  if(auto&&s>=TOTAL){if(!endAt)endAt=now;else if(now-endAt>HOLD)restart();}else endAt=0; // autoplay holds the last image, then starts over
  if(shownAuto!==auto){shownAuto=auto;const b=$('bAuto');b.textContent=auto?'❚❚':'▶';b.setAttribute('aria-pressed',auto);b.title=auto?'Pause (A)':'Autoplay (A)';}
  render(now);requestAnimationFrame(frame);}
@@ -171,19 +173,23 @@ function frame(now){
 const ends=D.map((d,k)=>START[k]+d[4]);
 const nextEnd=()=>ends.find(e=>e>s+.01)??TOTAL,prevEnd=()=>{const a=ends.filter(e=>e<s-.01);return a.length?a[a.length-1]:0;};
 const back=()=>{auto=false;target=s=prevEnd();},next=()=>{auto=false;if(s>=TOTAL-.01){restart();target=ends[0];}else target=nextEnd();},toggleAuto=()=>{auto=!auto;if(auto&&s>=TOTAL-.01)restart();};
-$('bBack').onclick=back;$('bNext').onclick=next;$('bAuto').onclick=toggleAuto;
+$('bBack').onclick=back;$('bNext').onclick=next;$('bAuto').onclick=toggleAuto;$('bSpeed').onchange=e=>{SCALE=+e.target.value;e.target.blur();cv.focus({preventScroll:true});};
 const full=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}catch(_){}};$('bFull').onclick=full;
 const nudge=d=>{auto=false;if(d){dir=Math.sign(d);activeUntil=performance.now()+140;target=s;}};
-cv.addEventListener('wheel',e=>{e.preventDefault();nudge(e.deltaY);},{passive:false});
-let py=null;cv.addEventListener('pointerdown',e=>{py=e.clientY;cv.setPointerCapture(e.pointerId);});
-cv.addEventListener('pointermove',e=>{if(py!==null){nudge(py-e.clientY);py=e.clientY;}});
-cv.addEventListener('pointerup',()=>py=null);cv.addEventListener('pointercancel',()=>py=null);
-addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;const k=e.key;wake();
+cv.addEventListener('wheel',e=>{e.preventDefault();wake();nudge(e.deltaY);},{passive:false});
+// drag along the timeline to jump to the image nearest the pointer; drag anywhere else to travel
+const onTL=e=>{const r=cv.getBoundingClientRect(),y=(e.clientY-r.top)*H/r.height;return y>=TL.top-10;};
+const scrubTo=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,t=(x-TL.x0)/(TL.x1-TL.x0)*DAY;
+ let k=0,best=1e18;D.forEach((d,j)=>{const dd=Math.abs(d[4]-t);if(dd<best){best=dd;k=j;}});auto=false;endAt=0;target=s=ends[k];};
+let py=null;cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);if(onTL(e)){scrub=true;scrubTo(e);}else py=e.clientY;});
+cv.addEventListener('pointermove',e=>{if(scrub)scrubTo(e);else if(py!==null){nudge(py-e.clientY);py=e.clientY;}else cv.style.cursor=onTL(e)?'ew-resize':'';});
+const endDrag=()=>{py=null;scrub=false;};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'){wake();return;}if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;const k=e.key;wake();
  if(k===' '||k==='ArrowRight'){e.preventDefault();next();}else if(k==='ArrowLeft'){e.preventDefault();back();}
  else if(k==='ArrowDown'){e.preventDefault();nudge(1);}else if(k==='ArrowUp'){e.preventDefault();nudge(-1);}
  else if(k==='a'||k==='A')toggleAuto();else if(k==='s'||k==='S'){auto=false;target=s=Math.max(target,nextEnd());}
  else if(k==='0'||k==='Home'){auto=false;restart();}else if(k==='f'||k==='F')full();});
-let idleT;function wake(){document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>document.body.classList.add('idle'),2500);}
+let idleT;function wake(){lastInput=performance.now();document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>document.body.classList.add('idle'),2500);}
 addEventListener('pointermove',wake);addEventListener('pointerdown',wake);
 addEventListener('resize',()=>{clearTimeout(layout.t);layout.t=setTimeout(layout,120);});
 
